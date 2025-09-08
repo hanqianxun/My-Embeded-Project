@@ -1,0 +1,35 @@
+#ifndef __ST480MC_REG_H
+#define __ST480MC_REG_H
+
+#define ST480MC_Address_8 0x18
+
+ //协议要求7位地址
+#define ST480MC_Address_7 (ST480MC_Address_8 << 1)
+#define ST480MC_Address_Write  (ST480MC_Address_7 | 0x00) //写
+#define ST480MC_Address_Read   (ST480MC_Address_7 | 0x01) //读
+
+#define	ST480MC_SMPLRT_DIV		0x19
+#define	ST480MC_CONFIG			0x1A
+#define	ST480MC_GYRO_CONFIG		0x1B
+#define	ST480MC_ACCEL_CONFIG	0x1C
+
+#define	ST480MC_ACCEL_XOUT_H	0x3B
+#define	ST480MC_ACCEL_XOUT_L	0x3C
+#define	ST480MC_ACCEL_YOUT_H	0x3D
+#define	ST480MC_ACCEL_YOUT_L	0x3E
+#define	ST480MC_ACCEL_ZOUT_H	0x3F
+#define	ST480MC_ACCEL_ZOUT_L	0x40
+#define	ST480MC_TEMP_OUT_H		0x41
+#define	ST480MC_TEMP_OUT_L		0x42
+#define	ST480MC_GYRO_XOUT_H		0x43
+#define	ST480MC_GYRO_XOUT_L		0x44
+#define	ST480MC_GYRO_YOUT_H		0x45
+#define	ST480MC_GYRO_YOUT_L		0x46
+#define	ST480MC_GYRO_ZOUT_H		0x47
+#define	ST480MC_GYRO_ZOUT_L		0x48
+
+#define	ST480MC_PWR_MGMT_1		0x6B
+#define	ST480MC_PWR_MGMT_2		0x6C
+#define	ST480MC_WHO_AM_I		0x75
+
+#endif
