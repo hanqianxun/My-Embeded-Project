@@ -1,9 +1,18 @@
-#include "./BSP/MPU9250/myekf.h"
+#include "./BSP/IMU/IMU.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
 
+// 全局变量
 EKF_Struct ekf;
 
+// 消息队列句柄
+QueueHandle_t sensor_data_queue;
+QueueHandle_t remote_cmd_queue;
+
 // -------------------------- 工具函数：四元数归一化 --------------------------
-static void Quaternion_Normalize(EKF_Struct *ekf) {
+void Quaternion_Normalize(EKF_Struct *ekf) 
+{
     float norm = sqrtf(ekf->q0*ekf->q0 + ekf->q1*ekf->q1 + ekf->q2*ekf->q2 + ekf->q3*ekf->q3);
     if (norm < 1e-6f) return;  // 避免除以零
     ekf->q0 /= norm;
@@ -13,7 +22,8 @@ static void Quaternion_Normalize(EKF_Struct *ekf) {
 }
 
 // -------------------------- EKF初始化：初始化状态与协方差 --------------------------
-void EKF_Init(EKF_Struct *ekf) {
+void EKF_Init(EKF_Struct *ekf) 
+{
     // 1. 初始化四元数（初始姿态：水平向前，无旋转）
     ekf->q0 = 1.0f;
     ekf->q1 = 0.0f;
@@ -170,3 +180,41 @@ void EKF_Update(EKF_Struct *ekf, float ax, float ay, float az, float mx, float m
     ekf->roll *= RAD2DEG;
     ekf->yaw *= RAD2DEG;
 }
+
+// -------------------------- PID控制器初始化 --------------------------
+void PID_Init(PID_Controller *pid, float kp, float ki, float kd, float output_limit) {
+    pid->kp = kp;
+    pid->ki = ki;
+    pid->kd = kd;
+    pid->integral = 0.0f;
+    pid->prev_error = 0.0f;
+    pid->output_limit = output_limit;
+}
+
+// -------------------------- PID计算 --------------------------
+float PID_Calculate(PID_Controller *pid, float setpoint, float measured, float dt) {
+    float error = setpoint - measured;
+    
+    // 比例项
+    float proportional = pid->kp * error;
+    
+    // 积分项（带抗饱和）
+    pid->integral += error * dt;
+    if (pid->integral > pid->output_limit) pid->integral = pid->output_limit;
+    if (pid->integral < -pid->output_limit) pid->integral = -pid->output_limit;
+    float integral = pid->ki * pid->integral;
+    
+    // 微分项
+    float derivative = pid->kd * (error - pid->prev_error) / dt;
+    pid->prev_error = error;
+    
+    // 计算总输出
+    float output = proportional + integral + derivative;
+    
+    // 限制输出范围
+    if (output > pid->output_limit) output = pid->output_limit;
+    if (output < -pid->output_limit) output = -pid->output_limit;
+    
+    return output;
+}
+

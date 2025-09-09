@@ -21,6 +21,18 @@ typedef enum {
 } JoystickMode;
 
 
+// 遥控指令结构体（预留）
+typedef struct {
+    float throttle;     // 油门指令 (0.0 - 1.0)
+    float roll;         // 横滚指令 (-1.0 - 1.0)
+    float pitch;        // 俯仰指令 (-1.0 - 1.0)
+    float yaw;          // 偏航指令 (-1.0 - 1.0)
+} Remote_Command;
+
+
+
+
+
 // 函数声明
 void HW504_Init_Hardware(void);
 void HW504_ProcessData(void);

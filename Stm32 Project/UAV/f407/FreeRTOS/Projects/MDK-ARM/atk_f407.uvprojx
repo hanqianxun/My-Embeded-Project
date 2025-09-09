@@ -605,26 +605,6 @@
               <FilePath>..\..\Drivers\BSP\HW504\HW504.c</FilePath>
             </File>
             <File>
-              <FileName>myekf.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Drivers\BSP\MPU9250\myekf.c</FilePath>
-            </File>
-            <File>
-              <FileName>myekf.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\Drivers\BSP\MPU9250\myekf.h</FilePath>
-            </File>
-            <File>
-              <FileName>mypid.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Drivers\BSP\MPU9250\mypid.c</FilePath>
-            </File>
-            <File>
-              <FileName>mypid.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\Drivers\BSP\MPU9250\mypid.h</FilePath>
-            </File>
-            <File>
               <FileName>ESC.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Drivers\BSP\ESC\ESC.c</FilePath>
@@ -633,6 +613,16 @@
               <FileName>ESC.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\Drivers\BSP\ESC\ESC.h</FilePath>
+            </File>
+            <File>
+              <FileName>IMU.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Drivers\BSP\IMU\IMU.c</FilePath>
+            </File>
+            <File>
+              <FileName>IMU.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\Drivers\BSP\IMU\IMU.h</FilePath>
             </File>
           </Files>
         </Group>

@@ -8,6 +8,8 @@
 #define MPU9250_Address_Write  (MPU9250_Address_8 | 0x00) // Ð´
 #define MPU9250_Address_Read   (MPU9250_Address_8 | 0x01) // ¶Á
 
+#define MPU9250_ID                 0x71
+
 // ×Ô¼ìÏà¹Ø¼Ä´æÆ÷
 #define MPU9250_SELF_TEST_X_GYRO   0x00
 #define MPU9250_SELF_TEST_Y_GYRO   0x01

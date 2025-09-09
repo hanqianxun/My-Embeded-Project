@@ -9,8 +9,13 @@
 #include "stm32f4xx_hal_dma.h"
 #include "stm32f4xx_hal_tim.h"
 #include "./BSP/HW504/HW504.h"
+#include "./BSP/IMU/IMU.h"
 
 TIM_HandleTypeDef htim2;  // 定时器2用于触发ADC
+
+
+// 全局变量
+Remote_Command remote_cmd = {0};
 
 // HW504 引脚定义
 #define HW504_ADC_INT             ADC3
@@ -49,6 +54,9 @@ ADC_HandleTypeDef hadc3;
 DMA_HandleTypeDef hdma_adc3;
 
 uint16_t adc_data[2];  // ADC 数据缓冲区
+
+//IMU 队列
+extern QueueHandle_t remote_cmd_queue;
 
 // 摇杆状态结构体
 typedef struct {

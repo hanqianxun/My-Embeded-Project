@@ -1,5 +1,14 @@
-#ifndef __MYEKF_H
-#define __MYEKF_H
+#ifndef __IMU_H
+#define __IMU_H
+
+#include "FreeRTOS.h"
+#include "task.h"
+#include "math.h"
+
+// 添加M_PI定义（如果编译器没有提供）
+#ifndef M_PI
+#define M_PI 3.14159265358979323846f
+#endif
 
 // -------------------------- 传感器量程与单位转换系数 --------------------------
 #define ACCEL_FS_16G            16.0f   // 加速度计量程±16g
@@ -36,8 +45,38 @@ typedef struct {
     float yaw;        // 航向角（顺时针为正，0°为正北）
 } EKF_Struct;
 
+// PID控制器结构体
+typedef struct {
+    float kp;           // 比例系数
+    float ki;           // 积分系数
+    float kd;           // 微分系数
+    float integral;     // 积分项
+    float prev_error;   // 上一次误差
+    float output_limit; // 输出限制
+} PID_Controller;
 
+// 遥控指令结构体
+typedef struct {
+    float throttle;     // 油门指令 (0.0 - 1.0)
+    float roll;         // 横滚指令 (-1.0 - 1.0)
+    float pitch;        // 俯仰指令 (-1.0 - 1.0)
+    float yaw;          // 偏航指令 (-1.0 - 1.0)
+} Remote_Command;
 
+// 传感器数据结构体
+typedef struct {
+    float accel_x, accel_y, accel_z;
+    float gyro_x, gyro_y, gyro_z;
+    float mag_x, mag_y, mag_z;
+		TickType_t timestamp;  // 数据采集时间（系统节拍数）
+} Sensor_Data;
+
+// 函数声明
+void Quaternion_Normalize(EKF_Struct *ekf);
+void EKF_Init(EKF_Struct *ekf);
+void EKF_Predict(EKF_Struct *ekf, float gx, float gy, float gz, float dt);
+void EKF_Update(EKF_Struct *ekf, float ax, float ay, float az, float mx, float my, float mz);
+void PID_Init(PID_Controller *pid, float kp, float ki, float kd, float output_limit);
+float PID_Calculate(PID_Controller *pid, float setpoint, float measured, float dt);
 
 #endif
-
