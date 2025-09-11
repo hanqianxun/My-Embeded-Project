@@ -3,6 +3,7 @@
 #include "stm32f407xx.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "./BSP/IMU/IMU.h"
 
 //#define MPU9250_SW
 
@@ -51,7 +52,7 @@ void MPU9250_Init_Hardware(void);
 void MPU9250_WriteRegister_Hardware(uint8_t Register_Address, uint8_t data, uint16_t size);
 void MPU9250_ReadRegister_Hardware(uint8_t Register_Address, uint8_t *data, uint16_t size);
 uint8_t MPU9250_GetID_Hardware(void);
-void MPU9250_Getdata_Hardware(MPU9250_Data_Struct *Datastruct);
+void MPU9250_Getdata_Hardware(Sensor_Data *SData);
 uint8_t MPU9250_SelfTest(void);
 void MPU9250_Calibrate(void);
 void Task_MPU9250(void *pvParameters);

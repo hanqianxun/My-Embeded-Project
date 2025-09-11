@@ -2,7 +2,6 @@
 #include "./BSP/IIC/myiic.h"
 #include "./BSP/MPU9250/MPU9250.h"
 #include "./BSP/MPU9250/MPU9250_Register.h"
-#include "./BSP/IMU/IMU.h"
 #include "queue.h"
 #include "stm32f4xx_hal.h"
 #include "stdio.h"
@@ -442,7 +441,7 @@ void MPU9250_Calibrate(void)
     MPU9250_WriteRegister_Hardware(MPU9250_SMPLRT_DIV, 0x09, 1);  // 恢复采样率
 }
 
-void MPU9250_Getdata_Hardware(MPU9250_Data_Struct *Datastruct)
+void MPU9250_Getdata_Hardware(Sensor_Data *Datastruct)
 {
     uint8_t DataH, DataL;                                //定义数据高8位和低8位的变量
     uint8_t mag_buf[7] = {0};
@@ -450,39 +449,39 @@ void MPU9250_Getdata_Hardware(MPU9250_Data_Struct *Datastruct)
     // 加速度
     MPU9250_ReadRegister_Hardware(MPU9250_ACCEL_XOUT_H, &DataH, 1);
     MPU9250_ReadRegister_Hardware(MPU9250_ACCEL_XOUT_L, &DataL, 1);
-    Datastruct->ACCEL_XOUT = (DataH << 8) | DataL;
+    Datastruct->accel_x = (DataH << 8) | DataL;
 
     MPU9250_ReadRegister_Hardware(MPU9250_ACCEL_YOUT_H, &DataH, 1);
     MPU9250_ReadRegister_Hardware(MPU9250_ACCEL_YOUT_L, &DataL, 1);
-    Datastruct->ACCEL_YOUT = (DataH << 8) | DataL;
+    Datastruct->accel_y = (DataH << 8) | DataL;
 
     MPU9250_ReadRegister_Hardware(MPU9250_ACCEL_ZOUT_H, &DataH, 1);
     MPU9250_ReadRegister_Hardware(MPU9250_ACCEL_ZOUT_L, &DataL, 1);
-    Datastruct->ACCEL_ZOUT = (DataH << 8) | DataL;
+    Datastruct->accel_z = (DataH << 8) | DataL;
 
     // 陀螺仪
     MPU9250_ReadRegister_Hardware(MPU9250_GYRO_XOUT_H, &DataH, 1);
     MPU9250_ReadRegister_Hardware(MPU9250_GYRO_XOUT_L, &DataL, 1);
-    Datastruct->GYRO_XOUT = (DataH << 8) | DataL;
+    Datastruct->gyro_x = (DataH << 8) | DataL;
 
     MPU9250_ReadRegister_Hardware(MPU9250_GYRO_YOUT_H, &DataH, 1);
     MPU9250_ReadRegister_Hardware(MPU9250_GYRO_YOUT_L, &DataL, 1);
-    Datastruct->GYRO_YOUT = (DataH << 8) | DataL;
+    Datastruct->gyro_y = (DataH << 8) | DataL;
 
     MPU9250_ReadRegister_Hardware(MPU9250_GYRO_ZOUT_H, &DataH, 1);
     MPU9250_ReadRegister_Hardware(MPU9250_GYRO_ZOUT_L, &DataL, 1);
-    Datastruct->GYRO_ZOUT = (DataH << 8) | DataL;
+    Datastruct->gyro_z = (DataH << 8) | DataL;
     
     //磁力计
     MPU9250_ReadRegister_Hardware(MPU9250_EXT_SENS_DATA, mag_buf, 7);
     printf("status 2: %d %d\n", mag_buf[0], mag_buf[1]);
-    Datastruct->MAG_XOUT = (mag_buf[1] << 8) | mag_buf[0];
-    Datastruct->MAG_YOUT = (mag_buf[3] << 8) | mag_buf[2];
-    Datastruct->MAG_ZOUT = (mag_buf[5] << 8) | mag_buf[4];
+    Datastruct->mag_x = (mag_buf[1] << 8) | mag_buf[0];
+    Datastruct->mag_y = (mag_buf[3] << 8) | mag_buf[2];
+    Datastruct->mag_z = (mag_buf[5] << 8) | mag_buf[4];
     
-    Datastruct->MAG_XOUT = Datastruct->MAG_XOUT  * ((axa_data[0] - 128) * 0.5f / 128 + 1);
-    Datastruct->MAG_YOUT = Datastruct->MAG_YOUT  * ((axa_data[1] - 128) * 0.5f / 128 + 1);
-    Datastruct->MAG_ZOUT = Datastruct->MAG_ZOUT  * ((axa_data[2] - 128) * 0.5f / 128 + 1);
+    Datastruct->mag_x = Datastruct->mag_x  * ((axa_data[0] - 128) * 0.5f / 128 + 1);
+    Datastruct->mag_y = Datastruct->mag_y  * ((axa_data[1] - 128) * 0.5f / 128 + 1);
+    Datastruct->mag_z = Datastruct->mag_z  * ((axa_data[2] - 128) * 0.5f / 128 + 1);
 }
 
 
@@ -508,25 +507,26 @@ void Task_MPU9250(void *pvParameters)
     
     while(1){
         //获取传感数据
-        MPU9250_Getdata_Hardware(&Dstruct);
+			  Sensor_Data Sdata;
+        MPU9250_Getdata_Hardware(&Sdata);
         
-        LCD_ShowSignedNum(10, 60, Dstruct.ACCEL_XOUT, 6, 32, RED);
-        LCD_ShowSignedNum(10, 100, Dstruct.ACCEL_YOUT, 6, 32, RED);
-        LCD_ShowSignedNum(10, 140, Dstruct.ACCEL_ZOUT, 6, 32, RED);
-        LCD_ShowSignedNum(10, 180, Dstruct.GYRO_XOUT, 6, 32, RED);
-        LCD_ShowSignedNum(10, 220, Dstruct.GYRO_YOUT, 6, 32, RED);
-        LCD_ShowSignedNum(10, 260, Dstruct.GYRO_ZOUT, 6, 32, RED);
-        LCD_ShowSignedNum(10, 300, Dstruct.MAG_XOUT, 6, 32, RED);
-        LCD_ShowSignedNum(10, 340, Dstruct.MAG_YOUT, 6, 32, RED);
-        LCD_ShowSignedNum(10, 380, Dstruct.MAG_ZOUT, 6, 32, RED);
+        LCD_ShowSignedNum(10, 60, Sdata.accel_x, 6, 32, RED);
+        LCD_ShowSignedNum(10, 100, Sdata.accel_y, 6, 32, RED);
+        LCD_ShowSignedNum(10, 140, Sdata.accel_z, 6, 32, RED);
+        LCD_ShowSignedNum(10, 180, Sdata.gyro_x, 6, 32, RED);
+        LCD_ShowSignedNum(10, 220, Sdata.gyro_y, 6, 32, RED);
+        LCD_ShowSignedNum(10, 260, Sdata.gyro_z, 6, 32, RED);
+        LCD_ShowSignedNum(10, 300, Sdata.mag_x, 6, 32, RED);
+        LCD_ShowSignedNum(10, 340, Sdata.mag_y, 6, 32, RED);
+        LCD_ShowSignedNum(10, 380, Sdata.mag_z, 6, 32, RED);
         
         // 显示姿态角
 //        LCD_ShowSignedNum(200, 60, (int16_t)(ekf.roll * 100), 6, 32, RED);
 //        LCD_ShowSignedNum(200, 100, (int16_t)(ekf.pitch * 100), 6, 32, RED);
 //        LCD_ShowSignedNum(200, 140, (int16_t)(ekf.yaw * 100), 6, 32, RED);
-        Sensor_Data Sdata;
+
 				Sdata.timestamp = xTaskGetTickCount();  // 记录采集时间
-				xQueueSend(sensor_data_queue, );
+				xQueueSend(sensor_data_queue, &Sdata, 0);
         vTaskDelay(10);
     }
 }

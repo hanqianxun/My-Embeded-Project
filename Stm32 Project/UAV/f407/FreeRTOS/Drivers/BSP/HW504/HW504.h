@@ -5,15 +5,11 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-/* TASK_BMP280 任务 配置
- * 包括: 任务句柄 任务优先级 堆栈大小 创建任务
- */
 #define TASK_HW504_PRIO      2                   /* 任务优先级 */
 #define TASK_HW504_STK_SIZE  128                 /* 任务堆栈大小 */
 extern TaskHandle_t            Task_HW504_Task_Handler;  /* 任务句柄 */
 
-
-// 摇杆模式枚举
+// 摇杆模式定义
 typedef enum {
     JOYSTICK_SLEEP,     // 休眠模式
     JOYSTICK_IDLE,      // 空闲模式
@@ -21,20 +17,24 @@ typedef enum {
 } JoystickMode;
 
 
-// 遥控指令结构体（预留）
+// 摇杆状态结构体
 typedef struct {
-    float throttle;     // 油门指令 (0.0 - 1.0)
-    float roll;         // 横滚指令 (-1.0 - 1.0)
-    float pitch;        // 俯仰指令 (-1.0 - 1.0)
-    float yaw;          // 偏航指令 (-1.0 - 1.0)
-} Remote_Command;
+    int16_t x;
+    int16_t y;
+    uint8_t button;
+    uint8_t is_active;
+    uint32_t last_activity;
+} JoystickState;
 
-
-
-
+// 双摇杆状态
+typedef struct {
+    JoystickState left;
+    JoystickState right;
+    JoystickMode current_mode;
+} DualJoystickState;
 
 // 函数声明
-void HW504_Init_Hardware(void);
+void HW504_Init(void);
 void HW504_ProcessData(void);
 void HW504_UpdateStateMachine(void);
 void HW504_EnableADC(uint8_t enable);
@@ -42,5 +42,3 @@ void HW504_AdjustSamplingRate(JoystickMode mode);
 void Task_HW504(void *pvParameters);
 
 #endif
-
-
